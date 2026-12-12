@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="09-move-phone-number-to-users" author="Maher">
+        <addColumn tableName="users">
+            <column name="phone_number" type="VARCHAR(20)"/>
+        </addColumn>
+        <sql>UPDATE users u SET phone_number = p.phone_number FROM user_profile p WHERE p.user_id = u.id</sql>
+        <dropColumn tableName="user_profile" columnName="phone_number"/>
+    </changeSet>
+</databaseChangeLog>

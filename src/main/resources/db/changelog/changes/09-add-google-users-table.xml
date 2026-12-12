@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="09-add-google-accounts-table" author="Maher">
+        <createSequence sequenceName="google_accounts_id_generator" incrementBy="50" startValue="1"/>
+        <comment>One row per account that signs in with Google. Holds Google's stable id (the "sub" claim).</comment>
+        <createTable tableName="google_users">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="google_subject" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_google_accounts_subject"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_google_accounts_user"
+                             foreignKeyName="foreignKey_users_google_accounts" references="users(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="now()"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="google_users"/>
+            <dropSequence sequenceName="google_accounts_id_generator"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

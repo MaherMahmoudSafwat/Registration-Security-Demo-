@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <include file="db/changelog/changes/01-add-user-type-table.xml"/>
+    <include file="db/changelog/changes/02-add-users-table.xml"/>
+    <include file="db/changelog/changes/03-add-passwords-table.xml"/>
+    <include file="db/changelog/changes/04-add-user-profile-table.xml"/>
+    <include file="db/changelog/changes/05-add-user-address-table.xml"/>
+    <include file="db/changelog/changes/06-seed-user-type-data.xml"/>
+    <include file="db/changelog/changes/07-add-is-verified-column.xml"/>
+    <include file="db/changelog/changes/08-move-phone-number-to-users.xml"/>
+    <include file="db/changelog/changes/09-add-google-users-table.xml"/>
+    <include file="db/changelog/changes/10-align-schema-with-models.xml"/>
+</databaseChangeLog>

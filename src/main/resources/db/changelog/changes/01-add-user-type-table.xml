@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="01-add-user-type-table" author="Maher">
+        <createSequence sequenceName="user_type_id_generator" incrementBy="50" startValue="1"/>
+        <comment>Add the user type table whether the user is admin or customer.</comment>
+        <createTable tableName="user_type">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" unique="true" nullable="false"/>
+            </column>
+            <column name="type_name" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <sql>
+            ALTER TABLE user_type
+            ADD CONSTRAINT check_type_name
+            CHECK (type_name IN ('CUSTOMER', 'ADMIN'))
+        </sql>
+        <rollback>
+            <dropTable tableName="user_type"/>
+            <dropSequence sequenceName = "user_type_id_generator"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="06-seed-user-type-data" author="Maher">
+        <comment>
+            Seed the two fixed user_type rows (CUSTOMER, ADMIN). Every registered user points at
+            one of these shared rows via user_type_id - this does not create a new row in the
+            table per user.
+        </comment>
+        <sql>
+            INSERT INTO user_type (id, type_name) VALUES (nextval('user_type_id_generator'), 'CUSTOMER');
+            INSERT INTO user_type (id, type_name) VALUES (nextval('user_type_id_generator'), 'ADMIN');
+        </sql>
+        <rollback>
+            <delete tableName="user_type">
+                <where> type_name IN ('CUSTOMER', 'ADMIN') </where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

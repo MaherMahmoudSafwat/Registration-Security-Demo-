@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="05-add-user-address-table" author="Maher">
+        <createSequence sequenceName="user_address_id_generator" incrementBy="50" startValue="1"/>
+        <comment> Add the user address table for delivery saved addresses. </comment>
+        <createTable tableName="user_address">
+            <column name="id" type="BIGINT" >
+                <constraints primaryKey="true" unique="true" nullable="false"/>
+            </column>
+            <column name="address_line" type="VARCHAR(255)"/>
+            <column name="street" type="VARCHAR(255)"/>
+            <column name="district" type="VARCHAR(255)"/>
+            <column name="flat" type="VARCHAR(255)"/>
+            <column name="house_number" type="VARCHAR(255)"/>
+            <column name="user_profile_id" type="BIGINT">
+                <constraints
+                    foreignKeyName="foreignKey_user_address_user_profile"
+                    references="user_profile(id)"
+                    nullable="false"
+                />
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="user_address"/>
+            <dropSequence sequenceName="user_address_id_generator"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

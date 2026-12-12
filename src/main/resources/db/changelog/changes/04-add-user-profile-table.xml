@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="04-add_user_profile_table" author="Maher">
+        <createSequence sequenceName="user_profile_id_generator" incrementBy="50" startValue="1"/>
+        <comment> Add the user profile table for loyalty points and personal details. </comment>
+        <createTable tableName="user_profile">
+            <column name="id" type="BIGINT" >
+                <constraints primaryKey="true" unique="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone_number" type="VARCHAR(20)"/>
+            <column name="loyalty_points" type="INT" defaultValueNumeric="0"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints
+                        unique="true"
+                        foreignKeyName="foreignKey_users_user_profile"
+                        references="users(id)"
+                        nullable="false"
+                />
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="user_profile"/>
+            <dropSequence sequenceName="user_profile_id_generator"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

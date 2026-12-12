@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+
+    <!-- 10-1: the profile now owns the link to its address (UserProfile.address) -->
+    <changeSet id="10-1-move-address-link-to-user-profile" author="Maher">
+        <preConditions onFail="HALT" onFailMessage="Some user_profile rows have no address. Fix or delete them, then run again.">
+            <sqlCheck expectedResult="0">
+                SELECT count(*) FROM user_profile p
+                WHERE NOT EXISTS (SELECT 1 FROM user_address a WHERE a.user_profile_id = p.id)
+            </sqlCheck>
+        </preConditions>
+        <comment> One profile has exactly one address. The foreign key moves from user_address to user_profile. </comment>
+        <addColumn tableName="user_profile">
+            <column name="user_address_id" type="BIGINT"/>
+        </addColumn>
+        <sql>
+            UPDATE user_profile p SET user_address_id = a.id FROM user_address a WHERE a.user_profile_id = p.id
+        </sql>
+        <addNotNullConstraint tableName="user_profile" columnName="user_address_id" columnDataType="BIGINT"/>
+        <addForeignKeyConstraint baseTableName="user_profile" baseColumnNames="user_address_id"
+                                 constraintName="foreignKey_user_profile_user_address"
+                                 referencedTableName="user_address" referencedColumnNames="id"/>
+        <addUniqueConstraint tableName="user_profile" columnNames="user_address_id"
+                             constraintName="uq_user_profile_user_address"/>
+        <dropColumn tableName="user_address" columnName="user_profile_id"/>
+        <rollback>
+            <addColumn tableName="user_address">
+                <column name="user_profile_id" type="BIGINT"/>
+            </addColumn>
+            <sql>
+                UPDATE user_address a SET user_profile_id = p.id FROM user_profile p WHERE p.user_address_id = a.id
+            </sql>
+            <addNotNullConstraint tableName="user_address" columnName="user_profile_id" columnDataType="BIGINT"/>
+            <addForeignKeyConstraint baseTableName="user_address" baseColumnNames="user_profile_id"
+                                     constraintName="foreignKey_user_address_user_profile"
+                                     referencedTableName="user_profile" referencedColumnNames="id"/>
+            <dropColumn tableName="user_profile" columnName="user_address_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 10-2: columns the entities treat as required must be required in the database too -->
+    <changeSet id="10-2-not-null-timestamps-and-points" author="Maher">
+        <comment> Fill any empty values first, then forbid NULL. </comment>
+        <sql>
+            UPDATE users SET created_at = now() WHERE created_at IS NULL;
+            UPDATE google_users SET created_at = now() WHERE created_at IS NULL;
+            UPDATE user_profile SET loyalty_points = 0 WHERE loyalty_points IS NULL;
+        </sql>
+        <addNotNullConstraint tableName="users" columnName="created_at" columnDataType="TIMESTAMP WITH TIME ZONE"/>
+        <addNotNullConstraint tableName="google_users" columnName="created_at" columnDataType="TIMESTAMP WITH TIME ZONE"/>
+        <addNotNullConstraint tableName="user_profile" columnName="loyalty_points" columnDataType="INT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="user_profile" columnName="loyalty_points" columnDataType="INT"/>
+            <dropNotNullConstraint tableName="google_users" columnName="created_at" columnDataType="TIMESTAMP WITH TIME ZONE"/>
+            <dropNotNullConstraint tableName="users" columnName="created_at" columnDataType="TIMESTAMP WITH TIME ZONE"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 10-3: uniqueness the DATABASE enforces (the application check alone is not safe when two requests run at once) -->
+    <changeSet id="10-3-uniqueness-rules" author="Maher">
+        <comment> type_name unique; username unique ignoring case; one phone number per user. </comment>
+        <addUniqueConstraint tableName="user_type" columnNames="type_name" constraintName="uq_user_type_type_name"/>
+        <sql>
+            CREATE UNIQUE INDEX uq_user_profile_username_lower ON user_profile (lower(username));
+            CREATE UNIQUE INDEX uq_users_phone ON users (phone_number) WHERE phone_number IS NOT NULL;
+        </sql>
+        <rollback>
+            <sql>
+                DROP INDEX uq_users_phone;
+                DROP INDEX uq_user_profile_username_lower;
+            </sql>
+            <dropUniqueConstraint tableName="user_type" constraintName="uq_user_type_type_name"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 10-4: emails are stored in lowercase (the application already lowercases them) -->
+    <changeSet id="10-4-email-must-be-lowercase" author="Maher">
+        <comment> Lowercase existing emails, then make the database refuse any email that is not lowercase. </comment>
+        <sql>
+            UPDATE users SET email = lower(email);
+            ALTER TABLE users ADD CONSTRAINT check_users_email_lowercase CHECK (email = lower(email));
+        </sql>
+        <rollback>
+            <sql>ALTER TABLE users DROP CONSTRAINT check_users_email_lowercase;</sql>
+        </rollback>
+    </changeSet>
+
+    <!-- 10-5: a Google account is known by having a row in google_users, so this flag is a second copy of the truth -->
+    <changeSet id="10-5-drop-is-google-account" author="Maher">
+        <comment> Remove the redundant users.is_google_account column. </comment>
+        <dropColumn tableName="users" columnName="is_google_account"/>
+        <rollback>
+            <addColumn tableName="users">
+                <column name="is_google_account" type="BOOLEAN" defaultValueBoolean="false"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="02-add-users-table" author="Maher">
+        <createSequence sequenceName="users_id_generator" incrementBy = "50" startValue="1"/>
+        <comment> Add the users table holding one row per account. </comment>
+        <createTable tableName="users">
+            <column name="id" type="BIGINT" >
+                <constraints primaryKey="true" unique="true" nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="now()"/>
+            <column name="is_google_account" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="user_type_id" type="BIGINT">
+                <constraints
+                    foreignKeyName="foreignKey_users_user_type"
+                    references="user_type(id)"
+                    nullable="false"
+                />
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="users"/>
+            <dropSequence sequenceName="users_id_generator"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
